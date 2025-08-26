@@ -1,6 +1,6 @@
 # SGEA - Sistema de Gestão de Eventos Acadêmicos
 
-    Aplicação web em Django para cadastro, inscrição e certificação de eventos acadêmicos, utilizando o Design System GOV.br na interface.
+Aplicação web em Django para cadastro, inscrição e certificação de eventos acadêmicos, utilizando o Design System GOV.br na interface.
 
 ## Funcionalidades
 
