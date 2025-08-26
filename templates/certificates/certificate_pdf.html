@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-br">
+
+<head>
+  <meta charset="utf-8">
+  <style>
+    body {
+      font-family: DejaVu Sans, Arial, sans-serif;
+    }
+
+    .box {
+      border: 2px solid #000;
+      padding: 24px;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 0;
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 6px;
+      font-weight: normal;
+    }
+
+    p {
+      line-height: 1.6;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="box">
+    <h1>Certificado</h1>
+    <h2>SGEA – Sistema de Gestão de Eventos Acadêmicos</h2>
+    <p>Certificamos que <strong>
+        {% if user.first_name or user.last_name %}
+        {{ user.first_name }}{% if user.last_name %} {{ user.last_name }}{% endif %}
+        {% else %}
+        {{ user.username }}
+        {% endif %}
+      </strong>
+      participou do evento <strong>{{ event.titulo }}</strong>
+      ({{ event.get_type_display }}) realizado em
+      {{ event.dt_inicio|date:"d/m/Y H:i" }} a {{ event.dt_fim|date:"d/m/Y H:i" }},
+      no local {{ event.local }}.</p>
+
+    <p>Emitido em {{ data|date:"d/m/Y H:i" }}.</p>
+  </div>
+</body>
+
+</html>
