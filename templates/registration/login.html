@@ -54,13 +54,11 @@
 
 {% block extra_js %}
 <script>
-  // foco no usuário ao abrir
   (function(){
     const u = document.getElementById('{{ form.username.id_for_label }}');
     if(u && !u.value) { u.focus(); }
   })();
 
-  // alternar visibilidade da senha
   (function(){
     const input = document.getElementById('{{ form.password.id_for_label }}');
     const btn = document.getElementById('toggle-password');

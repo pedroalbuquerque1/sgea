@@ -159,5 +159,4 @@ def unregister_event(request, pk):
     else:
         messages.info(request, "Você não estava inscrito.")
 
-    # IMPORTANTE: sempre retornar uma resposta
     return redirect("events:detail", pk=pk)

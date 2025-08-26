@@ -107,9 +107,7 @@ class PublicSignupForm(forms.ModelForm):
 class MyProfileForm(forms.ModelForm):
     class Meta:
         model = User
-        # Campos que o próprio usuário pode alterar
         fields = ["first_name", "last_name", "email", "telefone", "instituicao"]
-        # Se não quiser permitir trocar "username", remova-o da lista acima.
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)

@@ -4,7 +4,6 @@
 {% block content %}
 <div class="container-lg mt-3">
 
-  <!-- Título + ações administrativas -->
   <div class="d-flex justify-content-between align-items-center mb-2" style="gap:.5rem; flex-wrap:wrap">
     <h2 class="mb-0">{{ event.titulo }}</h2>
 
@@ -22,7 +21,6 @@
     {% endif %}
   </div>
 
-  <!-- Status do evento -->
   <div class="mb-2" style="display:flex; gap:.5rem; flex-wrap:wrap">
     <span class="br-tag small">{{ event.get_type_display }}</span>
 
@@ -40,7 +38,6 @@
     {% endif %}
   </div>
 
-  <!-- Card com informações -->
   <div class="br-card mb-3">
     <div class="card-content">
       <div class="row">
@@ -70,7 +67,6 @@
     </div>
   </div>
 
-  <!-- Ações do participante -->
   <div class="mt-2">
     {% if user.is_authenticated %}
       {% if ja_inscrito %}
