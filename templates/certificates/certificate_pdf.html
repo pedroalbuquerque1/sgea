@@ -1,53 +1,191 @@
 <!doctype html>
 <html lang="pt-br">
-
 <head>
   <meta charset="utf-8">
   <style>
+    @page {
+      size: A4;
+      margin: 40pt 60pt;
+    }
+
     body {
       font-family: DejaVu Sans, Arial, sans-serif;
+      font-size: 12pt;
+      color: #000;
     }
 
-    .box {
+    .page {
+      width: 100%;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .header-title {
+      font-size: 10pt;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .header-subtitle {
+      font-size: 10pt;
+      margin-top: 4px;
+    }
+
+    .certificate-box {
       border: 2px solid #000;
-      padding: 24px;
+      padding: 32px 32px 40px 32px;
     }
 
-    h1 {
+    .cert-title {
+      font-size: 24pt;
+      letter-spacing: 2px;
       text-align: center;
-      margin-bottom: 0;
+      margin: 0 0 10px 0;
+      text-transform: uppercase;
     }
 
-    h2 {
+    .cert-subtitle {
+      font-size: 12pt;
       text-align: center;
-      margin-top: 6px;
-      font-weight: normal;
+      margin: 0 0 30px 0;
     }
 
-    p {
+    .text {
       line-height: 1.6;
+      text-align: justify;
+      margin-bottom: 18px;
+    }
+
+    .highlight-name {
+      font-weight: bold;
+      text-transform: uppercase;
+    }
+
+    .highlight-event {
+      font-weight: bold;
+    }
+
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 8px;
+      font-size: 11pt;
+    }
+
+    .details-table td {
+      padding: 3px 0;
+    }
+
+    .details-label {
+      font-weight: bold;
+      width: 90pt;
+    }
+
+    .footer {
+      margin-top: 40px;
+      text-align: center;
+      font-size: 11pt;
+    }
+
+    .city-date {
+      margin-bottom: 50px;
+    }
+
+    .signature-block {
+      width: 60%;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .signature-line {
+      border-top: 1px solid #000;
+      margin-top: 40px;
+      padding-top: 4px;
+      font-size: 10pt;
     }
   </style>
 </head>
 
 <body>
-  <div class="box">
-    <h1>Certificado</h1>
-    <h2>SGEA – Sistema de Gestão de Eventos Acadêmicos</h2>
-    <p>Certificamos que <strong>
-        {% if user.first_name or user.last_name %}
-        {{ user.first_name }}{% if user.last_name %} {{ user.last_name }}{% endif %}
-        {% else %}
-        {{ user.username }}
-        {% endif %}
-      </strong>
-      participou do evento <strong>{{ event.titulo }}</strong>
-      ({{ event.get_type_display }}) realizado em
-      {{ event.dt_inicio|date:"d/m/Y H:i" }} a {{ event.dt_fim|date:"d/m/Y H:i" }},
-      no local {{ event.local }}.</p>
+  <div class="page">
+    <div class="header">
+      <div class="header-title">Sistema de Gestão de Eventos Acadêmicos</div>
+      <div class="header-subtitle">SGEA – Plataforma Institucional de Certificação</div>
+    </div>
 
-    <p>Emitido em {{ data|date:"d/m/Y H:i" }}.</p>
+    <div class="certificate-box">
+      <h1 class="cert-title">Certificado</h1>
+      <h2 class="cert-subtitle">Certificamos a participação em evento acadêmico</h2>
+
+      <p class="text">
+        Certificamos que
+        <span class="highlight-name">
+          {% if user.first_name or user.last_name %}
+            {{ user.first_name }}{% if user.last_name %} {{ user.last_name }}{% endif %}
+          {% else %}
+            {{ user.username }}
+          {% endif %}
+        </span>
+        participou do evento
+        <span class="highlight-event">“{{ event.titulo }}”</span>,
+        classificado como {{ event.get_type_display|lower }},
+        realizado no período de
+        {{ event.dt_inicio|date:"d/m/Y H:i" }}
+        a
+        {{ event.dt_fim|date:"d/m/Y H:i" }},
+        no local {{ event.local }}.
+      </p>
+
+      <table class="details-table">
+        <tr>
+          <td class="details-label">Evento:</td>
+          <td>{{ event.titulo }}</td>
+        </tr>
+        <tr>
+          <td class="details-label">Tipo:</td>
+          <td>{{ event.get_type_display }}</td>
+        </tr>
+        <tr>
+          <td class="details-label">Período:</td>
+          <td>
+            {{ event.dt_inicio|date:"d/m/Y H:i" }}
+            &nbsp;até&nbsp;
+            {{ event.dt_fim|date:"d/m/Y H:i" }}
+          </td>
+        </tr>
+        <tr>
+          <td class="details-label">Local:</td>
+          <td>{{ event.local }}</td>
+        </tr>
+        {% if carga_horaria %}
+        <tr>
+          <td class="details-label">Carga horária:</td>
+          <td>{{ carga_horaria }} horas</td>
+        </tr>
+        {% endif %}
+      </table>
+
+      <p class="text">
+        Este certificado é emitido para fins de comprovação de participação nas
+        atividades acadêmicas vinculadas ao evento acima identificado, em
+        conformidade com os registros do SGEA.
+      </p>
+    </div>
+
+    <div class="footer">
+      <div class="city-date">
+        Emitido em {{ data|date:"d \\d\\e F \\d\\e Y" }}.
+      </div>
+
+      <div class="signature-block">
+        <div class="signature-line">
+          Coordenação do SGEA<br />
+        </div>
+      </div>
+    </div>
   </div>
 </body>
-
 </html>

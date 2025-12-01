@@ -10,4 +10,5 @@ urlpatterns = [
     path("novo/", views.EventCreateView.as_view(), name="create"),
     path("<int:pk>/editar/", views.EventUpdateView.as_view(), name="update"),
     path("<int:pk>/excluir/", views.EventDeleteView.as_view(), name="delete"),
+    path("<int:pk>/finish/", views.EventFinishView.as_view(), name="finish"),
 ]

@@ -12,4 +12,5 @@ urlpatterns = [
     path("events/", include(("events.urls", "events"), namespace="events")),
     path("", RedirectView.as_view(pattern_name="events:list", permanent=False)),
     path("certificates/", include(("certificates.urls", "certificates"), namespace="certificates")),
+    path("logs/", include(("audit.urls", "audit"), namespace="audit")),
 ]

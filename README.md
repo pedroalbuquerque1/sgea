@@ -139,6 +139,8 @@ Aplicação web em Django para cadastro, inscrição e certificação de eventos
 ### Ambiente Virtual e dependências
 - no bash:
 
+        sudo apt update
+        sudo apt install pkg-config libcairo2-dev
         sudo apt install python3 python3-venv python3-pip
         python -m venv venv
         . venv/bin/activate
@@ -161,7 +163,8 @@ Aplicação web em Django para cadastro, inscrição e certificação de eventos
 
 - Autenticação:
 
-    Login: /accounts/login/
+    Login: 
+     
 
     Logout (POST): /accounts/logout/
 

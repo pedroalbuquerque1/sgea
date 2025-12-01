@@ -1,3 +1,4 @@
+# events/views.py
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
@@ -5,21 +6,32 @@ from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse, reverse_lazy
 from django.views.decorators.http import require_POST
-from django.views.generic import ListView, DetailView, CreateView, UpdateView, DeleteView
-from .models import Event, Registration
+from django.views.generic import (
+    ListView,
+    DetailView,
+    CreateView,
+    UpdateView,
+    DeleteView,
+)
+from django.views import View 
 from django.utils import timezone
+
+from .models import Event, Registration
 from .forms import EventForm
+
 
 class EventPermissionMixin(LoginRequiredMixin, UserPassesTestMixin):
     def test_func(self):
         u = self.request.user
-        if not (u.is_staff or getattr(u, "profile", "") == "organizer"):
+        perfil = getattr(u, "perfil", "")
+        if not (u.is_staff or perfil in ["admin", "teacher"]):
             return False
         try:
             obj = self.get_object()
         except Exception:
             return True
-        return u.is_staff or getattr(u, "profile", "") == "organizer" or obj.admin_id == u.id
+        return u.is_staff or perfil in ["admin", "teacher"] or obj.admin_id == u.id
+
 
 class EventCreateView(EventPermissionMixin, CreateView):
     model = Event
@@ -32,6 +44,7 @@ class EventCreateView(EventPermissionMixin, CreateView):
         obj.save()
         messages.success(self.request, "Evento criado com sucesso.")
         return redirect("events:detail", pk=obj.pk)
+
 
 class EventUpdateView(EventPermissionMixin, UpdateView):
     model = Event
@@ -52,7 +65,6 @@ class EventDeleteView(EventPermissionMixin, DeleteView):
     template_name = "events/event_confirm_delete.html"
     success_url = reverse_lazy("events:list")
 
-    # impedir exclusão se houver inscrições
     def post(self, request, *args, **kwargs):
         self.object = self.get_object()
         if self.object.registrations.exists():
@@ -62,25 +74,43 @@ class EventDeleteView(EventPermissionMixin, DeleteView):
         messages.success(request, "Evento excluído com sucesso.")
         return redirect(self.success_url)
 
+
+class EventFinishView(EventPermissionMixin, View):
+
+    def post(self, request, pk):
+        event = get_object_or_404(Event, pk=pk)
+
+        if event.is_finished:
+            messages.info(request, "Este evento já está finalizado.")
+        else:
+            event.finalizado_em = timezone.now()
+            event.save(update_fields=["finalizado_em"])
+            messages.success(request, "Evento finalizado com sucesso.")
+
+        return redirect("events:detail", pk=event.pk)
+
+
 class EventListView(ListView):
     model = Event
     template_name = "events/event_list.html"
     context_object_name = "events"
 
     def get_queryset(self):
-        qs = (Event.objects
-              .annotate(qtd_inscritos=Count("registrations"))
-              .order_by("dt_inicio", "titulo"))
+        qs = (
+            Event.objects.annotate(qtd_inscritos=Count("registrations")).order_by(
+                "dt_inicio", "titulo"
+            )
+        )
         q = (self.request.GET.get("q") or "").strip()
         if q:
             qs = qs.filter(
-                Q(titulo__icontains=q) |
-                Q(descricao__icontains=q) |
-                Q(local__icontains=q) |
-                Q(type__icontains=q) |
-                Q(admin__username__icontains=q) |
-                Q(admin__first_name__icontains=q) |
-                Q(admin__last_name__icontains=q)
+                Q(titulo__icontains=q)
+                | Q(descricao__icontains=q)
+                | Q(local__icontains=q)
+                | Q(type__icontains=q)
+                | Q(admin__username__icontains=q)
+                | Q(admin__first_name__icontains=q)
+                | Q(admin__last_name__icontains=q)
             )
         return qs
 
@@ -100,11 +130,17 @@ class EventDetailView(DetailView):
         user = self.request.user
         ev = self.object
         u = self.request.user
-        ctx["pode_gerir"] = u.is_authenticated and (u.is_staff or getattr(u, "profile", "") == "organizer" or self.object.admin_id == u.id)
+        perfil = getattr(u, "perfil", "")
+        ctx["pode_gerir"] = (
+            u.is_authenticated
+            and (u.is_staff or perfil in ["admin", "teacher"] or ev.admin_id == u.id)
+        )
         ctx["qtd_inscritos"] = ev.registrations.count()
-        ctx["ja_inscrito"] = user.is_authenticated and Registration.objects.filter(user=user, event=ev).exists()
+        ctx["ja_inscrito"] = user.is_authenticated and Registration.objects.filter(
+            user=user, event=ev
+        ).exists()
         ctx["lotado"] = ev.capacidade and ev.registrations.count() >= ev.capacidade
-        ctx["finalizado"] = ev.dt_fim <= timezone.now()
+        ctx["finalizado"] = ev.is_finished  # usa a propriedade centralizada
         return ctx
 
 
@@ -114,14 +150,15 @@ class MyRegistrationsView(LoginRequiredMixin, ListView):
     context_object_name = "regs"
 
     def get_queryset(self):
-        return (Registration.objects
-                .select_related("event")
-                .filter(user=self.request.user)
-                .order_by("-registered_at"))
+        return (
+            Registration.objects.select_related("event")
+            .filter(user=self.request.user)
+            .order_by("-registered_at")
+        )
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx["agora"] = timezone.now() 
+        ctx["agora"] = timezone.now()
         return ctx
 
 
@@ -130,7 +167,7 @@ class MyRegistrationsView(LoginRequiredMixin, ListView):
 def register_event(request, pk):
     ev = get_object_or_404(Event, pk=pk)
 
-    if ev.dt_fim <= timezone.now():
+    if ev.is_finished:
         messages.error(request, "Inscrições encerradas: evento já finalizado.")
         return redirect("events:detail", pk=pk)
 

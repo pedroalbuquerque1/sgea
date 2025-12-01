@@ -4,20 +4,33 @@
 {% block content %}
 <div class="container-lg mt-3">
 
-  <div class="d-flex justify-content-between align-items-center mb-2" style="gap:.5rem; flex-wrap:wrap">
+  <div class="d-flex justify-content-between align-items-center mb-2"
+       style="gap:.5rem; flex-wrap:wrap">
     <h2 class="mb-0">{{ event.titulo }}</h2>
 
-    {% if user.is_authenticated %}
-      {% if user.is_staff or user.profile == "organizer" or event.admin_id == user.id %}
-        <div class="d-flex" style="gap:.5rem">
-          <a class="br-button secondary" href="{% url 'events:update' event.pk %}">Editar</a>
-          <form method="post" action="{% url 'events:delete' event.pk %}" style="display:inline">
-            {% csrf_token %}
-            <button class="br-button danger" type="submit"
-              onclick="return confirm('Confirma excluir? (bloqueado se houver inscrições)')">Excluir</button>
-          </form>
-        </div>
+    {% if pode_gerir %}
+    <div class="d-flex align-items-center" style="gap:.5rem; flex-wrap:wrap">
+      <a href="{% url 'events:update' event.pk %}" class="br-button secondary">
+        Editar evento
+      </a>
+
+      <form method="post" action="{% url 'events:delete' event.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="br-button danger">
+          Cancelar evento
+        </button>
+      </form>
+
+      {# NOVO: botão Finalizar evento (manual) #}
+      {% if not finalizado %}
+      <form method="post" action="{% url 'events:finish' event.pk %}" class="d-inline">
+        {% csrf_token %}
+        <button type="submit" class="br-button warning">
+          Finalizar evento
+        </button>
+      </form>
       {% endif %}
+    </div>
     {% endif %}
   </div>
 
@@ -33,8 +46,12 @@
     {% if lotado %}
       <span class="br-tag small danger">Lotado</span>
     {% else %}
-      <span class="br-tag small info">Vagas: {{ event.capacidade|default:0 }} / Inscritos: {{ qtd_inscritos|default:0 }}</span>
-      <span class="br-tag small">{{ event.slots_left }} restantes</span>
+      <span class="br-tag small info">
+        Vagas: {{ event.capacidade|default:0 }} / Inscritos: {{ qtd_inscritos|default:0 }}
+      </span>
+      <span class="br-tag small">
+        {{ event.slots_left }} restantes
+      </span>
     {% endif %}
   </div>
 
@@ -55,7 +72,11 @@
         </div>
         <div class="col-sm-6">
           <p class="mb-1"><strong>Capacidade</strong></p>
-          <p>{{ event.capacidade }} &nbsp;|&nbsp; <strong>Inscritos:</strong> {{ qtd_inscritos }}</p>
+          <p>
+            {{ event.capacidade }}
+            &nbsp;|&nbsp;
+            <strong>Inscritos:</strong> {{ qtd_inscritos }}
+          </p>
         </div>
         {% if event.descricao %}
         <div class="col-12">
@@ -84,11 +105,15 @@
       {% else %}
         {% if finalizado %}
           <div class="br-message warning" role="alert">
-            <div class="message-content"><span class="message-title">Evento finalizado — inscrições encerradas.</span></div>
+            <div class="message-content">
+              <span class="message-title">Evento finalizado — inscrições encerradas.</span>
+            </div>
           </div>
         {% elif lotado %}
           <div class="br-message danger" role="alert">
-            <div class="message-content"><span class="message-title">Evento lotado.</span></div>
+            <div class="message-content">
+              <span class="message-title">Evento lotado.</span>
+            </div>
           </div>
         {% else %}
           <form method="post" action="{% url 'events:register' event.pk %}" style="display:inline">

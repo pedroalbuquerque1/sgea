@@ -7,7 +7,7 @@
     <h2 class="mb-0">Eventos</h2>
 
     {% if user.is_authenticated %}
-      {% if user.is_staff or user.profile == "organizer" %}
+      {% if user.is_staff or user.perfil == "organizer" %}
         <a class="br-button primary" href="{% url 'events:create' %}">Novo evento</a>
       {% endif %}
     {% endif %}
@@ -45,7 +45,7 @@
             <th>Capacidade</th>
             <th>Vagas</th>
             {% if user.is_authenticated %}
-              {% if user.is_staff or user.profile == "organizer" %}
+              {% if user.is_staff or user.perfil == "organizer" %}
                 <th class="text-center" style="width:160px">Ações</th>
               {% endif %}
             {% endif %}
@@ -68,7 +68,7 @@
               </td>
 
               {% if user.is_authenticated %}
-                {% if user.is_staff or user.profile == "organizer" or e.admin_id == user.id %}
+                {% if user.is_staff or user.perfil == "organizer" or e.admin_id == user.id %}
                   <td class="text-center">
                     <a class="br-button x-small secondary" href="{% url 'events:update' e.pk %}">Editar</a>
                     <form method="post" action="{% url 'events:delete' e.pk %}" style="display:inline">
